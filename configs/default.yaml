@@ -1,0 +1,145 @@
+# Default config. Override on the command line with dotlist syntax, e.g.
+#   python scripts/03_qa.py model=qwen7b run_name=medqa_v1
+# or merge another file with --config=configs/medqa.yaml
+run_name: demo
+output_dir: outputs/${run_name}
+seed: 0
+
+data:
+  dataset: demo            # demo | jsonl | medqa | medmcqa | medbullets | mmlu_med | pubmedqa | medcasereasoning | ddxplus
+  path: data/demo/questions.jsonl   # jsonl file, or the DDXPlus folder
+  split: test              # medqa: train|validation|test ; medmcqa: validation ; medbullets: op4_test|op5_test
+                           # medcasereasoning: test|val ; ddxplus: test|validate|train ; mmlu_med: test
+  limit: null              # random subsample (seeded)
+  hf_root: data/raw/hf     # local dataset copies from scripts/download_data.py (falls back to the Hub)
+  per_class: 20            # ddxplus: patients sampled per pathology (49 pathologies)
+  ddx_distractors: 2       # ddxplus: distractors taken from the patient's differential; the rest from outside it
+
+concepts:
+  extractor: lexicon       # lexicon (demo / MeSH / any dictionary) | scispacy (UMLS or MeSH linker)
+  lexicon: data/demo/lexicon.tsv
+  branches: null           # lexicon: keep ids under these MeSH tree prefixes
+  stop_terms: [diagnosis, diagnoses, therapy, therapeutics, treatment, patient, patients, disease,
+               diseases, syndrome, history, examination, physical examination, signs and symptoms,
+               methods, time, report, case report, risk, risk factors, pathology, acute disease,
+               chronic disease, recurrence, emergencies, disease progression, syndromes, infant,
+               child, adult, aged, male, female, women, men, family, temperature,
+               life, body, face, hand, back, head, cells, tissues, blood, water, light, air,
+               pressure, sleep, eating, travel, weight, body weight, heart rate, pulse,
+               mouth, skin, nose, ear, eye, neck, chest, abdomen, arm, leg, foot]
+  phrase_map: null         # TSV phrase -> id, checked before the lexicon (manual fixes)
+  linker: umls             # scispacy: umls | mesh
+  threshold: 0.85          # scispacy link score threshold
+  semtypes: null           # e.g. [T047, T184, T033, T121, T059, T034, T060, T061, T191]
+  max_concepts: 16         # long stems (PubMedQA, case reports): keep the most-mentioned concepts
+  min_question_concepts: 3
+  include_options: true    # add every option concept, not just the gold answer
+  min_kg_concepts: 5       # questions with fewer concepts present in the KG are dropped
+
+kg:
+  edges: data/demo/kg_edges.tsv
+  relations: null          # null = all; e.g. [isa] for the is-a-only ablation
+  id_map: null             # TSV concept id -> graph node (e.g. data/kg/mesh2cui.tsv: MeSH concepts on the UMLS graph)
+  k_hop: 2
+  max_degree: null         # drop hub nodes (e.g. "Disease") above this degree, except question concepts
+  severity_cutoff: 8       # BFS cutoff for answer-to-answer distance (E_sem)
+
+severity:                  # RQ3 levels I-IV from MeSH trees; falls back to KG distance thresholds
+  trees: null              # data/kg/mesh_trees.tsv
+  id_map: null             # TSV cui -> MeSH ui (00_build_umls_kg.py --mesh-map) when ids are UMLS CUIs
+
+model: ${models.qwen05b}
+
+models:                    # params_b: billions of parameters (model-level RQ1 controls for log size)
+  qwen05b:  {name: Qwen/Qwen2.5-0.5B-Instruct, tag: qwen0.5b, dtype: bfloat16, params_b: 0.49}
+  qwen7b:   {name: Qwen/Qwen2.5-7B-Instruct, tag: qwen7b, dtype: bfloat16, params_b: 7.6}
+  qwen9b:   {name: Qwen/Qwen3.5-9B, tag: qwen3.5-9b, dtype: bfloat16, params_b: 9.0}
+  gemma9b:  {name: google/gemma-2-9b-it, tag: gemma2-9b, dtype: bfloat16, params_b: 9.2}
+  biomistral: {name: BioMistral/BioMistral-7B, tag: biomistral7b, dtype: bfloat16, params_b: 7.2}
+  # extension for the model-level analysis (scripts/download_data.py --models extra)
+  qwen15b:  {name: Qwen/Qwen2.5-1.5B-Instruct, tag: qwen1.5b, dtype: bfloat16, params_b: 1.5}
+  qwen3b:   {name: Qwen/Qwen2.5-3B-Instruct, tag: qwen3b, dtype: bfloat16, params_b: 3.1}
+  qwen14b:  {name: Qwen/Qwen2.5-14B-Instruct, tag: qwen14b, dtype: bfloat16, params_b: 14.7}
+  qwen35_08b: {name: Qwen/Qwen3.5-0.8B, tag: qwen3.5-0.8b, dtype: bfloat16, params_b: 0.8}
+  qwen35_2b:  {name: Qwen/Qwen3.5-2B, tag: qwen3.5-2b, dtype: bfloat16, params_b: 2.0}
+  qwen35_4b:  {name: Qwen/Qwen3.5-4B, tag: qwen3.5-4b, dtype: bfloat16, params_b: 4.0}
+  gemma2b:  {name: google/gemma-2-2b-it, tag: gemma2-2b, dtype: bfloat16, params_b: 2.6}
+  gemma3_4b:  {name: google/gemma-3-4b-it, tag: gemma3-4b, dtype: bfloat16, params_b: 4.3}
+  gemma3_12b: {name: google/gemma-3-12b-it, tag: gemma3-12b, dtype: bfloat16, params_b: 12.2}
+  phi35:    {name: microsoft/Phi-3.5-mini-instruct, tag: phi3.5-mini, dtype: bfloat16, params_b: 3.8}
+  mistral7b: {name: mistralai/Mistral-7B-Instruct-v0.3, tag: mistral7b, dtype: bfloat16, params_b: 7.2}
+  olmo2_7b: {name: allenai/OLMo-2-1124-7B-Instruct, tag: olmo2-7b, dtype: bfloat16, params_b: 7.3}
+  # gated: request access on the Hub first
+  llama32_1b: {name: meta-llama/Llama-3.2-1B-Instruct, tag: llama3.2-1b, dtype: bfloat16, params_b: 1.2}
+  llama32_3b: {name: meta-llama/Llama-3.2-3B-Instruct, tag: llama3.2-3b, dtype: bfloat16, params_b: 3.2}
+  llama31_8b: {name: meta-llama/Llama-3.1-8B-Instruct, tag: llama3.1-8b, dtype: bfloat16, params_b: 8.0}
+  medgemma4b: {name: google/medgemma-4b-it, tag: medgemma-4b, dtype: bfloat16, params_b: 4.3}
+  # 4-family model-level study (Qwen2.5, Gemma-3, Llama-3.x, DeepSeek-R1-Distill); scripts/download_families.sh
+  gemma3_1b:  {name: google/gemma-3-1b-it, tag: gemma3-1b, dtype: bfloat16, params_b: 1.0}
+  gemma3_27b: {name: google/gemma-3-27b-it, tag: gemma3-27b, dtype: bfloat16, params_b: 27.4}
+  llama31_70b: {name: meta-llama/Llama-3.1-70B-Instruct, tag: llama3.1-70b, dtype: bfloat16, params_b: 70.6,
+                quant: 4bit}   # 141 GB in bf16 > 2 x 48 GB: NF4 weights, bf16 compute
+  r1_15b: {name: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B, tag: r1-qwen1.5b, dtype: bfloat16, params_b: 1.8,
+          thinking: true, max_new_tokens: 4096}
+  r1_7b:  {name: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B, tag: r1-qwen7b, dtype: bfloat16, params_b: 7.6,
+          thinking: true, max_new_tokens: 4096}
+  r1_14b: {name: deepseek-ai/DeepSeek-R1-Distill-Qwen-14B, tag: r1-qwen14b, dtype: bfloat16, params_b: 14.8,
+          thinking: true, max_new_tokens: 4096}
+  r1_32b: {name: deepseek-ai/DeepSeek-R1-Distill-Qwen-32B, tag: r1-qwen32b, dtype: bfloat16, params_b: 32.8,
+          thinking: true, max_new_tokens: 4096}
+  sapbert:  {name: cambridgeltl/SapBERT-from-PubMedBERT-fulltext, tag: sapbert, dtype: float32}
+
+embed:
+  modes: [c, cq, cqa]      # f(c), f(c|q), f(c|q,a)
+  pooling: reprise         # reprise | span  (see README: why span pooling is weak for decoders)
+  c_pooling: mean          # mean | last | cls  (cls is the standard for SapBERT)
+  answer_source: pred      # pred | gold : which answer is appended for f(c|q,a)
+  layers: all              # all | list of hidden-state indices (0 = embedding layer)
+  max_length: 2048
+
+align:
+  concept_set: all         # all = question concepts + every option ; pdf = question concepts + model answer (PDF 4.3.2)
+  center: true             # subtract per-layer mean concept embedding (anisotropy fix)
+  distance: cosine         # cosine | euclidean
+  knn: 2                   # KG neighbourhood size for S_graph (tie-inclusive)
+  topo_norm: rank          # rank | max  : distance normalisation before persistence
+  topo_dims: [0]           # [0] or [0, 1] (H1 needs `pip install ripser`)
+  gamma: 1.0
+  n_perm: 200              # Mantel permutations per question (E0 null), at the analysis layer
+  jackknife: true          # per-question jackknife SE at the analysis layer (RQ2 reliability)
+
+reasoning:                 # option B
+  max_new_tokens: 768
+  limit: null              # random subset of questions (generation is slow)
+  batch_size: 16
+  question_filter: options # options: gold answer in the KG; size threshold only on the reasoning graph
+                           # (concepts.min_kg_concepts nodes). concepts: option A's question-concept threshold
+
+probes:
+  # mcq only; + paraphrase if paraphrase_model is set. nota: correct option -> "None of the other answers";
+  # ddx_*: DDXPlus discriminating-evidence removal and its matched control (skipped on other datasets)
+  variants: [options_only, shuffle, evidence_drop, control_drop, nota, ddx_discrim_drop, ddx_control_drop]
+  paraphrase_model: null
+  mink_frac: 0.2           # Min-K% Prob contamination score
+
+analysis:
+  layer: mid               # mid | last | int : layer used for per-question analyses (choose it on a dev run!)
+  freq_cache: data/cache/pubmed_counts.tsv   # concept frequency control (00c_concept_freq.py)
+  mode: cq
+  metrics: [s_dist, s_triplet, s_graph, s_topo]
+  n_review: 50             # items per group exported for blinded clinician review
+  # v2 metrics (2026-10-23): answer-centred triplets, partial alignment beyond surface form + term encoder,
+  # mutual kNN / CKA (Platonic-rep standard), RTD (s_rtd = -RTD so that higher = better everywhere)
+  metrics_v2: [s_ans, s_partial_both, s_partial_lex, s_mknn, s_cka, s_rtd, s_dist_q]
+  # s_dist_q added 2026-10-23 AFTER seeing v2 results (post hoc): question-only alignment. Including option
+  # concepts makes alignment and distractor severity share KG structure (model-free rho -0.26 MedQA,
+  # -0.34 MedXpertQA; ~0 with question-only concepts), so every RQ3 claim must hold for s_dist_q too.
+  # Pre-registered primary tests, fixed 2026-10-23 BEFORE any v2 metric was computed on a test split
+  # (only medqa_mesh_dev qwen7b_cq had been inspected). Everything else is secondary/exploratory and
+  # Holm-corrected within its table. Mode cq, analysis layer from the dev split (rel:0.3 for MedQA).
+  primary:
+    e0: s_partial_both       # > 0 and Mantel-type significance vs random baseline: LM structure beyond SapBERT+lexical
+    rq1_within: s_ans        # conditional logit (question strata, model fixed effects): OR per SD > 1
+    rq1_model: s_ans         # Spearman(acc, mean metric) across >= 12 models, partial on log params
+    rq2: s_ans               # among correct answers: AUROC for robust vs shortcut-labelled answers > 0.5
+    rq3: s_comp              # Spearman(alignment, error level) < 0 among errors, question-adjusted version too

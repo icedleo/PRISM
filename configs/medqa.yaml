@@ -1,0 +1,20 @@
+# Real run: MedQA (USMLE 4-option) test set, scispaCy UMLS linking, UMLS SNOMED CT + MeSH graph.
+#   python scripts/01_prepare.py --config=configs/medqa.yaml
+run_name: medqa_umls_k2
+data:
+  dataset: medqa
+  split: test
+concepts:
+  extractor: scispacy
+  threshold: 0.85
+  # disease/syndrome, sign/symptom, finding, lab result, pathologic function, injury, pharmacologic
+  # substance, therapeutic procedure, diagnostic procedure, lab procedure, body part
+  semtypes: [T047, T184, T033, T034, T046, T037, T121, T061, T060, T059, T023, T191, T019]
+  min_question_concepts: 3
+  min_kg_concepts: 6
+kg:
+  edges: data/kg/umls_snomed_msh.tsv
+  k_hop: 2
+  max_degree: 2000
+embed:
+  layers: all

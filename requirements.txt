@@ -1,0 +1,17 @@
+torch>=2.5
+transformers>=4.46
+accelerate
+datasets
+omegaconf
+networkx
+numpy
+scipy
+pandas
+pyarrow
+scikit-learn
+statsmodels
+matplotlib
+tqdm
+# real runs (UMLS linking): pip install scispacy && pip install <en_core_sci_lg wheel URL from the scispaCy README>
+# optional H1 persistence: ripser
+

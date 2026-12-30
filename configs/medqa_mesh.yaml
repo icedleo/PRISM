@@ -1,0 +1,9 @@
+# MedQA (USMLE) with licence-free MeSH resources (is-a KG + MeSH-tree severity).
+#   bash scripts/run_experiment.sh "--config=configs/mesh.yaml --config=configs/medqa_mesh.yaml" ...
+# Layer selection: run once with data.split=validation run_name=medqa_mesh_dev, read E4, then fix analysis.layer.
+run_name: medqa_mesh
+data:
+  dataset: medqa
+  split: test
+analysis:
+  layer: "rel:0.3"  # pre-registered from medqa_mesh_dev E4 (S_dist peaks at ~30% depth in cq and cr, all 4 models)

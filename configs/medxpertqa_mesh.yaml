@@ -1,0 +1,8 @@
+# MedXpertQA Text (ICML 2025): 10 options, leakage-mitigated, expert level. Low-contamination contrast to
+# MedQA (RQ2) and more distractors per question (RQ3). Use with mesh.yaml + vignette_linking.yaml.
+run_name: medxpertqa_mesh
+data:
+  dataset: medxpertqa
+  split: test
+analysis:
+  layer: "rel:0.3"  # pre-registered from medqa_mesh_dev E4 (not re-chosen on this dataset)

@@ -1,0 +1,9 @@
+# Ontology ablation: UMLS (SNOMED CT + MeSH relations, 2026AA) as the reference KG for MeSH-linked concepts.
+# Build: python scripts/00_build_umls_kg.py --meta data/raw/umls/2026AA/META --sabs SNOMEDCT_US MSH \
+#          --out data/kg/umls_snomed_msh.tsv --mesh-map data/kg/cui2mesh.tsv
+#        awk -F'\t' '{print $2"\t"$1}' data/kg/cui2mesh.tsv | sort > data/kg/mesh2cui.tsv
+kg:
+  edges: [data/kg/umls_snomed_msh.tsv]
+  id_map: data/kg/mesh2cui.tsv
+  k_hop: 2
+  max_degree: 1000         # UMLS has hubs with tens of thousands of neighbours ("Clinical finding")

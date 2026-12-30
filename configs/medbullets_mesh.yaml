@@ -1,0 +1,7 @@
+# Medbullets (2022+, low contamination) -- the RQ2 contrast to MedQA (scripts/08_compare_runs.py).
+run_name: medbullets_mesh
+data:
+  dataset: medbullets
+  split: op4_test
+analysis:
+  layer: "rel:0.3"  # pre-registered from medqa_mesh_dev E4 (S_dist peaks at ~30% depth in cq and cr, all 4 models)

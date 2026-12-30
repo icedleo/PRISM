@@ -1,0 +1,17 @@
+# Licence-free resources: MeSH lexicon for linking, MeSH tree hierarchy as the (is-a only) KG,
+# MeSH trees for RQ3 severity. Merge after a dataset config, or use alone with data.* overrides.
+concepts:
+  extractor: lexicon
+  lexicon: data/kg/mesh_lexicon.tsv
+  # anatomy (minus cells/animal structures), diseases, chemicals & drugs, diagnosis/therapy/surgery,
+  # mental disorders, smoking, alcohol drinking
+  branches: [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A12, A14, A15, A16, A17,
+             C, D, E01, E02, E03, E04, F03, F01.145.805, F01.145.317]
+  phrase_map: [data/kg/mesh_phrase_fixes.tsv]
+  min_question_concepts: 3
+  min_kg_concepts: 6
+kg:
+  edges: [data/kg/mesh_edges.tsv]
+  k_hop: 3                 # is-a only graph: paths between leaves are longer than in UMLS
+severity:
+  trees: data/kg/mesh_trees.tsv

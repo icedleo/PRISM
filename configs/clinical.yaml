@@ -1,0 +1,5 @@
+# Universal reference graph (2026-10-29), same for every dataset: MeSH is-a + MeSH pharmacological actions + UMLS
+# clinical relations mapped to MeSH (relation list fixed in scripts/00_build_clinical_kg.py before any result).
+# Merge LAST so it overrides the dataset's kg.edges (DDXPlus: its own KB is left out here).
+kg:
+  edges: [data/kg/mesh_edges.tsv, data/kg/mesh_pa_edges.tsv, data/kg/clinical_edges.tsv]

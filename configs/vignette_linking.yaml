@@ -1,0 +1,9 @@
+# Linking settings for long USMLE-style vignettes (MedQA, Medbullets). Merge after configs/mesh.yaml.
+concepts:
+  uninvert: true           # "Papillary Necrosis, Renal" -> "Renal Papillary Necrosis"
+  min_coverage: 0.6        # an option only links if one concept covers >= 60% of its tokens
+  # vital-sign / setting boilerplate present in nearly every vignette, carries no diagnostic signal
+  stop_names: [Blood Pressure, Emergencies, Vital Signs, Physical Examination, Respiratory Rate,
+               Heart Rate, Pulse, Body Temperature, Serum, Plasma, Pharmaceutical Preparations,
+               Auscultation, Palpation, Patients, Hospitals, Physicians, Emergency Service, Hospital,
+               Oxygen, Wounds and Injuries, Medical History Taking, Diagnosis, Laboratories]

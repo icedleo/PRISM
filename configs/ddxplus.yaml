@@ -1,0 +1,18 @@
+# DDXPlus (synthetic patients, 49 pathologies, ground-truth differential) with MeSH + the dataset's own
+# condition -> evidence knowledge base as KG (00_build_ddxplus_kg.py).
+#   python scripts/01_prepare.py --config=configs/mesh.yaml --config=configs/ddxplus.yaml
+run_name: ddxplus_mesh
+data:
+  dataset: ddxplus
+  path: data/raw/ddxplus
+  split: test
+  per_class: 20
+  ddx_distractors: 2
+concepts:
+  phrase_map: [data/kg/mesh_phrase_fixes.tsv, data/ddxplus/condition_mesh.tsv]
+kg:
+  edges: [data/kg/mesh_edges.tsv, data/kg/ddxplus_edges.tsv]
+reasoning:
+  # the 4-family study (2026-10-26) sampled its 300 questions from option A's selection; kept so those results
+  # stay reproducible (only 1 of 963 questions differs)
+  question_filter: concepts
